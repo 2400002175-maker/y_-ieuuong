@@ -1,0 +1,1028 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Heart, 
+  Activity, 
+  Users, 
+  Award, 
+  Map, 
+  ArrowRight, 
+  CheckCircle,
+  Brain,
+  Baby,
+  Stethoscope,
+  GraduationCap,
+  Syringe,
+  ChevronRight,
+  Info,
+  RefreshCw,
+  BookOpen,
+  DollarSign,
+  Star,
+  Shield,
+  Clock,
+  Zap,
+  Type, 
+  TrendingUp, 
+  Globe,
+  Menu,
+  X,
+  Sparkles,
+  Target,
+  Briefcase,
+  MessageCircle,
+  Lightbulb,
+  Quote,
+  Send,
+  ThumbsUp,
+  MessageSquare,
+  Smile,
+  Sun
+} from 'lucide-react';
+
+// --- THEME SYSTEM (Nâng cấp màu sắc chuyên nghiệp) ---
+const THEME = {
+  headerBg: 'linear-gradient(135deg, #006064 0%, #00838F 100%)', // Gradient Teal đậm: Chuyên nghiệp, Tin cậy
+  primary: '#00838F',       // Cyan/Teal đậm chủ đạo
+  primaryLight: '#E0F7FA',  // Nền nhạt tương ứng
+  secondaryBg: '#F8FAFC',   // Nền xám xanh rất nhạt (Clean look)
+  footerBg: '#111827',      // Đen than (Footer)
+  textMain: '#334155',      // Xám đá phiến (Dễ đọc, sang trọng)
+  textLight: '#FFFFFF',     // Chữ trắng
+  danger: '#EF4444',        // Đỏ hiện đại
+  accent: '#7C3AED',        // Tím violet (AI/Smart feature)
+  warm: '#F97316',          // Cam cháy (Tâm sự/Cảm xúc)
+  success: '#10B981',       // Xanh lá (Hoàn thành)
+};
+
+// --- DATA: LỘ TRÌNH NGHỀ NGHIỆP ---
+const CAREER_STAGES = [
+  {
+    id: 1,
+    title: "Giai đoạn Đào tạo (3-4 năm)",
+    role: "Sinh viên Điều dưỡng",
+    salary: "Phụ thuộc gia đình",
+    icon: GraduationCap,
+    description: "Giai đoạn nền tảng: Kiến thức y học cơ sở và tư duy lâm sàng.",
+    practiceDuration: "Tại trường + 1800 giờ thực tập.",
+    languageLevel: "Tối thiểu B1 (theo khung Châu Âu).",
+    pressureRating: 1, 
+    content: {
+      reality: "Lịch học dày đặc, thi cử căng thẳng. Áp lực tâm lý khi lần đầu tiếp xúc bệnh nhân.",
+      skills: ["Giải phẫu, Sinh lý", "Quy trình điều dưỡng cơ bản (5 bước)", "Sơ cứu cơ bản, IV, Tiêm"],
+      certs: ["Bằng Cử nhân/Cao đẳng Điều dưỡng", "Chứng chỉ Ngoại ngữ & Tin học cơ bản"],
+      advice: "Tập trung xây dựng nền tảng vững chắc. Sức khỏe và tiếng Anh là chìa khóa."
+    }
+  },
+  {
+    id: 2,
+    title: "Mới ra trường (0 - 2 năm)",
+    role: "Điều dưỡng Thực hành (Novice)",
+    salary: "8 - 12 Triệu/tháng",
+    icon: Syringe,
+    description: "Giai đoạn 'sốc nhiệt'. Tập trung lấy Chứng chỉ hành nghề (CCHN).",
+    practiceDuration: "Bắt buộc 9 tháng thực hành có giám sát (để lấy CCHN).",
+    languageLevel: "Yêu cầu giao tiếp cơ bản (A2) tại khoa.",
+    pressureRating: 4,
+    content: {
+      reality: "Áp lực làm quen môi trường, trực đêm, chạy việc vặt. Nguy cơ sai sót chuyên môn cao.",
+      skills: ["Thành thạo lấy ven khó", "Quản lý vật tư, thuốc", "Kiểm soát nhiễm khuẩn"],
+      certs: ["Chứng chỉ hành nghề KBCB (CCHN)", "Chứng chỉ An toàn tiêm chủng"],
+      advice: "Hỏi và ghi chép. Hãy chọn khoa có quy trình chuẩn để rèn tay nghề ban đầu."
+    }
+  },
+  {
+    id: 3,
+    title: "Vững tay nghề (2 - 5 năm)",
+    role: "Điều dưỡng viên chính (Competent)",
+    salary: "12 - 18 Triệu/tháng",
+    icon: Stethoscope,
+    description: "Trở thành trụ cột ca trực. Định hình chuyên khoa sâu.",
+    practiceDuration: "48 tiết Đào tạo liên tục (CME) mỗi 2 năm.",
+    languageLevel: "B2 (Đọc tài liệu chuyên ngành, hướng dẫn sinh viên).",
+    pressureRating: 3,
+    content: {
+      reality: "Được tin tưởng giao phụ trách ca bệnh nặng. Hướng dẫn sinh viên. Bắt đầu tham gia nghiên cứu.",
+      skills: ["Vận hành máy thở/lọc máu", "Chăm sóc vết thương phức tạp", "Kỹ năng hướng dẫn lâm sàng (Mentoring)"],
+      certs: ["Chứng chỉ chuyên khoa cơ bản (ICU, Ngoại, Nhi)", "Bắt đầu học CKI hoặc Thạc sĩ"],
+      advice: "Đây là lúc chọn 'ngách' đi riêng. Cần có kế hoạch học tập dài hạn."
+    }
+  },
+  {
+    id: 4,
+    title: "Chuyên gia & Quản lý (5 - 10 năm)",
+    role: "Điều dưỡng Trưởng nhóm / Chuyên khoa I",
+    salary: "18 - 25 Triệu/tháng",
+    icon: Star,
+    description: "Lãnh đạo cấp trung. Chịu trách nhiệm về chất lượng chăm sóc.",
+    practiceDuration: "Tham gia các khóa Quản lý Điều dưỡng.",
+    languageLevel: "Tối thiểu C1 (Viết báo cáo, giao tiếp quốc tế).",
+    pressureRating: 2,
+    content: {
+      reality: "Ít làm thủ thuật. Tập trung lập kế hoạch, giải quyết khiếu nại và điều phối nhân lực.",
+      skills: ["Quản lý vật tư, ngân sách", "Lãnh đạo nhóm, giải quyết xung đột", "Xây dựng bảng kiểm, quy trình"],
+      certs: ["Bằng CKI hoặc Thạc sĩ Điều dưỡng", "Chứng chỉ Quản lý Điều dưỡng"],
+      advice: "Phát triển tư duy hệ thống. Kỹ năng mềm và giao tiếp quyết định 80% thành công."
+    }
+  },
+  {
+    id: 5,
+    title: "Lãnh đạo cấp cao (> 10 năm)",
+    role: "Điều dưỡng Trưởng khoa / Trưởng phòng",
+    salary: "25 - 40+ Triệu/tháng",
+    icon: Award,
+    description: "Hoạch định chiến lược phát triển hệ thống điều dưỡng bệnh viện.",
+    practiceDuration: "Bảo vệ luận án CKII/Tiến sĩ.",
+    languageLevel: "Thành thạo (IELTS 7.0+ hoặc tương đương).",
+    pressureRating: 5,
+    content: {
+      reality: "Họp giao ban liên tục, đối ngoại cấp cao, chịu trách nhiệm pháp lý cao nhất.",
+      skills: ["Hoạch định chiến lược 5 năm", "Quản lý ngân sách lớn", "Đại diện bệnh viện"],
+      certs: ["Bằng CKII hoặc Tiến sĩ Điều dưỡng", "Lý luận chính trị"],
+      advice: "Giữ vững đạo đức nghề nghiệp, bạn là người bảo vệ cả hệ thống."
+    }
+  }
+];
+
+// --- DATA: CHUYÊN KHOA (Đã bổ sung Mức lương) ---
+const SPECIALTIES = {
+  ICU: { salaryRange: "15 - 22 Triệu", title: "Hồi sức Cấp cứu (ICU)", tagline: "Chiến binh nơi lằn ranh sinh tử", desc: "Đòi hỏi tốc độ, kiến thức sâu về sinh lý bệnh, và khả năng vận hành thiết bị hỗ trợ sự sống (máy thở, ECMO...). Áp lực cao nhất trong ngành.", traits: ["Thần kinh thép", "Phản xạ nhanh", "Chi tiết", "Thích công nghệ"], path: ["CCHN", "Chứng chỉ Hồi sức nâng cao (ACLS)", "Chứng chỉ Lọc máu/Hô hấp"], icon: Activity },
+  NHI: { salaryRange: "12 - 18 Triệu", title: "Điều dưỡng Nhi khoa", tagline: "Thiên thần chăm sóc mầm non", desc: "Chăm sóc trẻ em từ sơ sinh đến vị thành niên. Kỹ thuật khó do kích thước bệnh nhân nhỏ, cần tâm lý vững để xoa dịu cả trẻ và phụ huynh.", traits: ["Yêu trẻ vô điều kiện", "Kiên nhẫn", "Khéo léo kỹ thuật", "Giao tiếp tinh tế"], path: ["CCHN", "Chứng chỉ Điều dưỡng Nhi khoa", "Kỹ năng cấp cứu Nhi (PALS)"], icon: Baby },
+  NGOAI_KHOA: { salaryRange: "14 - 20 Triệu", title: "Điều dưỡng Ngoại khoa / Phòng mổ", tagline: "Sự chính xác tuyệt đối trong im lặng", desc: "Phối hợp với phẫu thuật viên trong suốt ca mổ. Yêu cầu tính kỷ luật, sự tập trung cao độ, và sức khỏe tốt (phải đứng lâu).", traits: ["Tỉ mỉ, cẩn trọng", "Sức khỏe tốt", "Kỷ luật thép", "Khả năng làm việc nhóm cao"], path: ["CCHN", "Chứng chỉ Dụng cụ phòng mổ", "Kiểm soát nhiễm khuẩn nâng cao"], icon: Syringe },
+  QUAN_LY: { salaryRange: "20 - 35+ Triệu", title: "Quản lý & Quản trị Điều dưỡng", tagline: "Người nhạc trưởng của hệ thống", desc: "Chuyển từ lâm sàng sang quản trị. Tập trung vào nhân sự, vật tư, xây dựng quy trình và chiến lược phát triển khoa/viện.", traits: ["Tư duy hệ thống", "Lãnh đạo", "Giải quyết xung đột", "Giao tiếp thuyết phục"], path: ["CKI Quản lý", "Thạc sĩ Điều dưỡng/Quản lý BV", "Khóa học Leadership & HR"], icon: Users },
+  LAO_KHOA: { salaryRange: "15 - 25 Triệu", title: "Lão khoa & Chăm sóc giảm nhẹ", tagline: "Người bạn tâm giao của tuổi già", desc: "Chăm sóc toàn diện cho người cao tuổi, tập trung vào dinh dưỡng, phục hồi chức năng và hỗ trợ tâm lý/tinh thần ở giai đoạn cuối đời.", traits: ["Giàu lòng trắc ẩn", "Kiên nhẫn vô hạn", "Điềm đạm", "Thích lắng nghe"], path: ["CCHN", "Chứng chỉ Chăm sóc giảm nhẹ", "Phục hồi chức năng cơ bản"], icon: Heart },
+  CONG_DONG: { salaryRange: "10 - 15 Triệu", title: "Y tế Công cộng & Dự phòng", tagline: "Người gác cổng sức khỏe cộng đồng", desc: "Làm việc ngoài bệnh viện (trạm y tế, trường học, doanh nghiệp). Tập trung vào giáo dục sức khỏe, phòng chống dịch bệnh và tiêm chủng.", traits: ["Hướng ngoại", "Năng động", "Giỏi truyền thông", "Lập kế hoạch cộng đồng"], path: ["CCHN", "Chứng chỉ Y tế học đường/Y tế lao động", "Kỹ năng Truyền thông GD Sức khỏe"], icon: Map },
+  KSNK: { salaryRange: "12 - 18 Triệu", title: "Kiểm soát nhiễm khuẩn", tagline: "Lá chắn vô hình của bệnh viện", desc: "Đảm bảo môi trường bệnh viện an toàn, giám sát quy trình tiệt khuẩn, xử lý chất thải. Yêu cầu sự nguyên tắc tuyệt đối và tư duy khoa học.", traits: ["Cực kỳ nguyên tắc", "Chi tiết", "Trung thực", "Tư duy dịch tễ học"], path: ["CCHN", "Chứng chỉ KSNK nâng cao", "Quản lý chất thải y tế"], icon: Shield },
+  NOI_KHOA: { salaryRange: "12 - 17 Triệu", title: "Điều dưỡng Nội khoa Tổng quát", tagline: "Sự bền bỉ và chăm sóc toàn diện", desc: "Môi trường làm việc phổ biến nhất. Theo dõi diễn biến bệnh lý mạn tính (tim mạch, nội tiết, hô hấp), giáo dục người bệnh tuân thủ điều trị lâu dài.", traits: ["Cẩn thận", "Quan sát tinh tế", "Ôn hòa", "Bền bỉ"], path: ["CCHN", "Chứng chỉ chuyên khoa lẻ (Nội tiết, Tim mạch...)", "Tư vấn dinh dưỡng lâm sàng"], icon: Stethoscope },
+};
+
+// --- DATA: TRẮC NGHIỆM ---
+const QUIZ_DATA = [
+  { id: 1, question: "Bạn cảm thấy thoải mái nhất khi:", options: [
+    { text: "Làm việc trong môi trường căng thẳng, cần đưa ra quyết định nhanh.", type: "ICU" },
+    { text: "Lập kế hoạch, tổ chức nhân sự, và giải quyết vấn đề quy trình.", type: "QUAN_LY" },
+    { text: "Tiếp xúc với cộng đồng, tổ chức các buổi truyền thông giáo dục sức khỏe.", type: "CONG_DONG" },
+    { text: "Làm việc với sự cẩn trọng, tỉ mỉ, tập trung vào chi tiết và quy tắc.", type: "KSNK" },
+  ]},
+  { id: 2, question: "Khi đối mặt với một ca bệnh khó, bạn:", options: [
+    { text: "Nhanh chóng tìm kiếm và đọc các phác đồ điều trị mới nhất, vận dụng kỹ thuật cao.", type: "ICU" },
+    { text: "Tìm hiểu tâm lý bệnh nhân và gia đình, tập trung trấn an họ.", type: "NHI" },
+    { text: "Đảm bảo mọi dụng cụ, vật tư đã được chuẩn bị vô trùng tuyệt đối.", type: "KSNK" },
+    { text: "Quan sát diễn biến bệnh một cách kiên nhẫn, ghi chép chi tiết các thay đổi nhỏ.", type: "NOI_KHOA" },
+  ]},
+  { id: 3, question: "Nhiệm vụ nào khiến bạn hứng thú nhất?", options: [
+    { text: "Phụ mổ cho các ca phẫu thuật phức tạp, đòi hỏi sự phối hợp tuyệt đối.", type: "NGOAI_KHOA" },
+    { text: "Quản lý ngân sách vật tư, lên lịch trực và đào tạo nhân viên mới.", type: "QUAN_LY" },
+    { text: "Chăm sóc và phục hồi chức năng cho người cao tuổi, giúp họ cải thiện chất lượng sống.", type: "LAO_KHOA" },
+    { text: "Tổ chức tiêm chủng định kỳ tại trường học hoặc công ty.", type: "CONG_DONG" },
+  ]},
+  { id: 4, question: "Kỹ năng nào là thế mạnh của bạn?", options: [
+    { text: "Khả năng đứng lâu, chịu áp lực thể chất trong ca trực kéo dài.", type: "NGOAI_KHOA" },
+    { text: "Lòng trắc ẩn và sự kiên nhẫn khi phải lặp lại hướng dẫn nhiều lần cho người bệnh.", type: "LAO_KHOA" },
+    { text: "Tư duy logic, giải quyết sự cố kỹ thuật liên quan đến máy móc (monitor, bơm tiêm điện).", type: "ICU" },
+    { text: "Tư duy hệ thống, khả năng nhìn thấy các điểm yếu trong quy trình làm việc.", type: "QUAN_LY" },
+  ]},
+  { id: 5, question: "Bạn đặt ưu tiên cao nhất cho:", options: [
+    { text: "Sự an toàn tuyệt đối của môi trường làm việc, tránh lây nhiễm chéo.", type: "KSNK" },
+    { text: "Cảm xúc và tinh thần của bệnh nhân, đặc biệt là trẻ em.", type: "NHI" },
+    { text: "Sự tuân thủ điều trị lâu dài của bệnh nhân mạn tính (ví dụ: tiểu đường, tim mạch).", type: "NOI_KHOA" },
+    { text: "Sự nhanh chóng và hiệu quả khi xử lý tình huống khẩn cấp (code blue).", type: "ICU" },
+  ]},
+];
+
+// --- DATA: SMART ADVISOR ---
+const ADVISOR_OPTIONS = {
+  levels: [
+    { id: 'student', label: 'Sinh viên Điều dưỡng' },
+    { id: 'new_grad', label: 'Mới ra trường (< 1 năm)' },
+    { id: 'junior', label: 'Đã đi làm (1 - 3 năm)' },
+    { id: 'senior', label: 'Có kinh nghiệm (> 5 năm)' }
+  ],
+  goals: [
+    { id: 'clinical_expert', label: 'Chuyên gia Lâm sàng (Tay nghề cao)' },
+    { id: 'management', label: 'Quản lý / Điều dưỡng trưởng' },
+    { id: 'abroad', label: 'Đi làm việc nước ngoài (Đức/Nhật/Úc)' },
+    { id: 'teaching', label: 'Giảng dạy & Đào tạo' }
+  ],
+  strengths: [
+    { id: 'skill', label: 'Kỹ năng tay nghề & Thủ thuật' },
+    { id: 'language', label: 'Ngoại ngữ tốt' },
+    { id: 'communication', label: 'Giao tiếp & Tâm lý' },
+    { id: 'tech', label: 'Công nghệ & Máy móc' }
+  ]
+};
+
+const ADVISOR_LOGIC = {
+  'student_clinical_expert': {
+    advice: "Tập trung tối đa vào Y học cơ sở (Giải phẫu, Sinh lý) ngay bây giờ. Xin đi kiến tập sớm tại các khoa Cấp cứu hoặc Hồi sức.",
+    scenario: "Bạn đi thực tập và thấy một điều dưỡng đàn anh thực hiện sai quy trình vô khuẩn. Bạn sẽ làm gì?",
+    scenarioOptions: ["Báo cáo ngay với điều dưỡng trưởng.", "Nhắc nhở nhẹ nhàng hoặc hỏi lại anh ấy sau khi xong việc.", "Im lặng vì sợ bị trù dập."],
+    scenarioCorrect: 1, 
+    scenarioExplain: "Góp ý tế nhị hoặc hỏi lại sau khi xong việc (Option 2) giúp giữ hòa khí mà vẫn học hỏi được. Báo cáo ngay (Option 1) có thể gây xung đột khi bạn chỉ là sinh viên.",
+    path: ["Học tốt Ngoại ngữ chuyên ngành", "Xin thực tập tự nguyện hè", "Tham gia CLB Y khoa"]
+  },
+  'new_grad_management': {
+    advice: "Đừng vội nghĩ đến quản lý. Hãy thành thạo chuyên môn để 'nói có người nghe'. Quản lý xuất phát từ sự nể trọng về tay nghề trước.",
+    scenario: "Khoa thiếu người trực đột xuất vào đêm giao thừa. Bạn là nhân viên mới nhất. Điều dưỡng trưởng hỏi ai có thể trực thay.",
+    scenarioOptions: ["Im lặng chờ người khác.", "Xung phong nhận trực để thể hiện tinh thần trách nhiệm.", "Viện lý do gia đình để từ chối."],
+    scenarioCorrect: 1,
+    scenarioExplain: "Giai đoạn này, sự nhiệt tình (Option 2) là điểm cộng lớn nhất cho hồ sơ năng lực của bạn sau này.",
+    path: ["Hoàn thành 9 tháng thực hành lấy CCHN", "Học các kỹ năng mềm (Giao tiếp, Excel)", "Quan sát cách ĐD Trưởng giải quyết mâu thuẫn"]
+  },
+  'junior_abroad': {
+    advice: "Đây là thời điểm vàng. Bạn đã có CCHN và kinh nghiệm nền. Hãy tập trung học tiếng (Đức B2/PTE) ngay lập tức.",
+    scenario: "Bạn nhận được offer đi Đức với lương cao, nhưng phải học tiếng 1 năm không lương. Cùng lúc, bệnh viện hiện tại đề bạt bạn lên nhóm trưởng.",
+    scenarioOptions: ["Chọn đi Đức ngay, chấp nhận rủi ro.", "Ở lại làm nhóm trưởng cho an toàn.", "Xin bảo lưu ở bệnh viện (nếu được) để đi học tiếng."],
+    scenarioCorrect: 2,
+    scenarioExplain: "Phương án an toàn nhất (Option 3) nên được ưu tiên. Nếu không được, hãy cân nhắc mục tiêu tài chính dài hạn (Đi Đức) so với ổn định (Ở lại).",
+    path: ["Đạt chứng chỉ ngoại ngữ B1/B2", "Chuẩn bị hồ sơ dịch thuật công chứng", "Tìm hiểu văn hóa y tế nước sở tại"]
+  },
+  'senior_teaching': {
+    advice: "Bạn có kinh nghiệm quý báu. Hãy chuẩn hóa nó bằng bằng cấp (Thạc sĩ/CKI) và kỹ năng sư phạm.",
+    scenario: "Sinh viên thực tập hỏi bạn một câu hỏi lý thuyết mà bạn đã quên, dù bạn làm lâm sàng rất giỏi.",
+    scenarioOptions: ["Bịa ra câu trả lời cho đỡ quê.", "Mắng sinh viên hỏi vặn vẹo.", "Thú nhận mình cần xem lại sách và sẽ trả lời sau."],
+    scenarioCorrect: 2,
+    scenarioExplain: "Sự trung thực khoa học (Option 3) là tố chất quan trọng nhất của người thầy. Đừng ngại thừa nhận mình cần cập nhật kiến thức.",
+    path: ["Học chứng chỉ Nghiệp vụ Sư phạm Y học", "Tham gia hướng dẫn sinh viên lâm sàng", "Học Thạc sĩ Điều dưỡng"]
+  },
+  'default': {
+    advice: "Kết hợp thế mạnh của bạn để tạo lợi thế cạnh tranh. Đừng ngừng học hỏi (CME).",
+    scenario: "Bệnh nhân phàn nàn gay gắt về việc chờ đợi lâu, dù không phải lỗi của bạn.",
+    scenarioOptions: ["Giải thích lý do khách quan ngay lập tức.", "Lắng nghe, xin lỗi vì sự bất tiện và giải thích sau.", "Mời bảo vệ mời bệnh nhân ra ngoài."],
+    scenarioCorrect: 1,
+    scenarioExplain: "Lắng nghe và đồng cảm (Option 2) luôn là bước đầu tiên để hạ hỏa cơn giận, sau đó mới giải thích.",
+    path: ["Cập nhật kiến thức chuyên môn", "Rèn luyện kỹ năng giao tiếp", "Mở rộng mối quan hệ đồng nghiệp"]
+  }
+};
+
+// --- DATA: CONFESSIONS (TÂM SỰ NGHỀ) ---
+const INITIAL_CONFESSIONS = [
+  {
+    id: 1,
+    author: "Một ĐD Cấp Cứu",
+    role: "5 năm nghề",
+    tags: ["#TrucDem", "#CapCuu", "#CamDong"],
+    content: "Đêm giao thừa, ai cũng muốn về với gia đình. Khoa Cấp cứu thì không có khái niệm Tết. Lúc 23h55, một ca tai nạn nặng chuyển vào. Cả kíp trực lao vào ép tim, đặt nội khí quản. Tiếng pháo hoa nổ đùng đoàng bên ngoài cửa sổ kính, còn bên trong chỉ có tiếng máy monitor tít tít dồn dập. Khi nhịp tim bệnh nhân trở lại, cả kíp nhìn nhau, mồ hôi nhễ nhại, cười bảo: 'Tết của tụi mình đây rồi'. Nghề này bạc, nhưng những khoảnh khắc giành lại sự sống ấy, nó thiêng liêng lắm.",
+    likes: 142
+  },
+  {
+    id: 2,
+    author: "Sinh viên năm cuối",
+    role: "Thực tập sinh",
+    tags: ["#ThucTap", "#SaiSot", "#TruongThanh"],
+    content: "Lần đầu tiên mình tiêm tĩnh mạch thất bại, bệnh nhân nhăn mặt, người nhà thì lầm bầm: 'Sinh viên mà cũng cho làm à?'. Lúc đó tay mình run bần bật, muốn khóc tại chỗ. Chị điều dưỡng trưởng đi tới, nhẹ nhàng xin lỗi người nhà, rồi cầm tay mình hướng dẫn lại từng chút một, không hề la mắng. Chị bảo: 'Ai cũng có lần đầu, quan trọng là em không được sợ hãi'. Câu nói đó đã giữ mình lại với nghề đến tận bây giờ.",
+    likes: 89
+  },
+  {
+    id: 3,
+    author: "Điều dưỡng Nhi",
+    role: "Yêu trẻ",
+    tags: ["#NhiKhoa", "#NuCuoi"],
+    content: "Làm khoa Nhi đau đầu nhất là tiếng khóc. Nhưng vui nhất cũng là tụi nhỏ. Có bé 4 tuổi, lấy ven xong khóc um sùm, mình dỗ mãi mới nín. Sáng hôm sau đi buồng, bé chạy lại dúi vào tay mình viên kẹo C, bảo: 'Cô y tá đừng đau nha, con cho cô kẹo'. Tan chảy luôn mọi người ạ! Mệt mỏi trực đêm bay biến hết.",
+    likes: 215
+  }
+];
+
+// --- HELPER COMPONENT ---
+const BotIconPlaceholder = ({ size, className }) => (
+  <div className={`${className} bg-gray-200 rounded-full p-4 flex items-center justify-center`}>
+    <Brain size={size} className="text-gray-400" />
+  </div>
+);
+
+export default function NursingCareerApp() {
+  const [activeTab, setActiveTab] = useState('home'); 
+  const [quizAnswers, setQuizAnswers] = useState({});
+  const [quizResult, setQuizResult] = useState(null);
+  const [selectedStage, setSelectedStage] = useState(null);
+  const [isLargeText, setIsLargeText] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  
+  // --- SMART ADVISOR STATE ---
+  const [advisorData, setAdvisorData] = useState({ level: '', goal: '', strength: '' });
+  const [advisorResult, setAdvisorResult] = useState(null);
+  const [advisorLoading, setAdvisorLoading] = useState(false);
+  const [scenarioAnswer, setScenarioAnswer] = useState(null);
+
+  // --- CONFESSIONS STATE ---
+  const [confessions, setConfessions] = useState(INITIAL_CONFESSIONS);
+  const [newConfession, setNewConfession] = useState('');
+  const [userRole, setUserRole] = useState('Đồng nghiệp ẩn danh');
+
+  // --- LOGIC ---
+  const handleAnswer = (questionId, type) => setQuizAnswers(prev => ({...prev, [questionId]: type}));
+
+  const calculateResult = () => {
+    const scores = {};
+    Object.values(quizAnswers).forEach(type => {
+      scores[type] = (scores[type] || 0) + 1;
+    });
+    const sortedScores = Object.entries(scores).sort(([, a], [, b]) => b - a).slice(0, 2);
+    const primaryPath = sortedScores[0]?.[0];
+    const secondaryPath = sortedScores[1]?.[0];
+    const fitScore = (sortedScores[0]?.[1] || 0) / QUIZ_DATA.length * 100;
+    
+    setQuizResult({
+      primary: SPECIALTIES[primaryPath] || SPECIALTIES['NOI_KHOA'],
+      secondary: secondaryPath ? SPECIALTIES[secondaryPath] : null,
+      fitScore: Math.round(fitScore),
+    });
+  };
+
+  const resetQuiz = () => { setQuizAnswers({}); setQuizResult(null); };
+
+  const handleAdvisorAnalyze = () => {
+    if (!advisorData.level || !advisorData.goal || !advisorData.strength) return;
+    setAdvisorLoading(true);
+    setScenarioAnswer(null);
+    setTimeout(() => {
+      const key = `${advisorData.level}_${advisorData.goal}`;
+      let result = ADVISOR_LOGIC[key] ? {...ADVISOR_LOGIC[key]} : {...ADVISOR_LOGIC['default']};
+      if (advisorData.strength === 'language' && !key.includes('abroad')) {
+        result.advice += " Với lợi thế ngoại ngữ, hãy tích cực đọc tài liệu nước ngoài để cập nhật phác đồ mới.";
+      } else if (advisorData.strength === 'communication') {
+        result.advice += " Khả năng giao tiếp tốt sẽ giúp bạn rất nhiều trong việc thăng tiến lên quản lý hoặc chăm sóc khách hàng.";
+      }
+      setAdvisorResult(result);
+      setAdvisorLoading(false);
+    }, 1500);
+  };
+
+  const handlePostConfession = () => {
+    if (!newConfession.trim()) return;
+    const newPost = {
+      id: Date.now(),
+      author: userRole || "Đồng nghiệp ẩn danh",
+      role: "Vừa đăng",
+      tags: ["#TamSu", "#MoiNhat"],
+      content: newConfession,
+      likes: 0
+    };
+    setConfessions([newPost, ...confessions]);
+    setNewConfession('');
+  };
+
+  const handleLike = (id) => {
+    setConfessions(confessions.map(c => c.id === id ? {...c, likes: c.likes + 1} : c));
+  };
+
+  // --- STYLES HELPER ---
+  const baseFontSize = isLargeText ? '1.15rem' : '1rem';
+  const headingSizeClass = isLargeText ? 'text-3xl' : 'text-2xl';
+  const titleSizeClass = isLargeText ? 'text-5xl' : 'text-4xl';
+
+  const StarRating = ({ rating }) => {
+    const stars = Array(5).fill(0).map((_, i) => (
+      <Star key={i} size={16} fill={i < rating ? THEME.danger : '#CBD5E1'} color={i < rating ? THEME.danger : THEME.primary} />
+    ));
+    return <div className="flex gap-1">{stars}</div>;
+  };
+
+  // --- RENDER SECTIONS ---
+  const renderHome = () => (
+    <div className={`text-center py-12 px-4 max-w-6xl mx-auto animate-fadeIn`} style={{ fontSize: baseFontSize }}>
+      {/* 1. HERO SECTION */}
+      <div className="mb-12 bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100 relative group transform hover:-translate-y-1 transition-all duration-500">
+        <div className="absolute inset-0 bg-gradient-to-t from-[#006064]/80 to-transparent z-10"></div>
+        <img 
+          src="https://img.freepik.com/free-vector/hospital-bed-concept-illustration_114360-8068.jpg" 
+          alt="Minh họa Vector: Điều dưỡng chăm sóc bệnh nhân" 
+          className="w-full object-cover h-64 sm:h-96 transition-transform duration-700 group-hover:scale-105"
+          onError={(e) => { e.target.onerror = null; e.target.src="https://placehold.co/1000x400/00838F/FFFFFF?text=Cham+Soc+Tu+Trai+Tim" }}
+        />
+        <div className="absolute bottom-6 left-6 text-white z-20 text-left">
+            <h2 className="font-bold text-3xl sm:text-4xl mb-2 text-white drop-shadow-md">Chăm Sóc Từ Trái Tim</h2>
+            <p className="text-white/90 font-medium text-lg">Sứ mệnh cao cả, Tương lai vững bền</p>
+        </div>
+      </div>
+
+      {/* ICON FLOATING */}
+      <div className="mb-8 inline-flex p-6 rounded-full shadow-xl bg-white -mt-24 relative z-30 animate-bounce-slow border-4 border-white">
+         <Activity size={64} color={THEME.primary} />
+      </div>
+
+      <h1 className={`${titleSizeClass} font-bold mb-6 text-slate-800 leading-tight`}>
+        La Bàn Sự Nghiệp <br/> <span style={{ color: THEME.primary }}>Điều Dưỡng Chuyên Sâu</span>
+      </h1>
+      <p className="mb-12 max-w-3xl mx-auto leading-relaxed text-slate-600 font-medium text-lg">
+        Hành trang toàn diện cho người Điều dưỡng: Từ lộ trình thăng tiến, kiến thức pháp lý đến những giá trị nhân văn sâu sắc.
+      </p>
+      
+      {/* 2. ACTION BUTTONS */}
+      <div className="flex flex-col sm:flex-row justify-center gap-6 mb-16">
+        <button onClick={() => setActiveTab('map')} className="flex items-center justify-center gap-3 px-8 py-4 rounded-xl shadow-lg hover:shadow-2xl transition-all hover:scale-105 font-bold text-white text-lg w-full sm:w-auto bg-gradient-to-r from-teal-600 to-teal-500">
+          <Map size={24} /> Khám Phá Lộ Trình
+        </button>
+        <button onClick={() => setActiveTab('smart_advisor')} className="flex items-center justify-center gap-3 px-8 py-4 rounded-xl shadow-lg hover:shadow-2xl transition-all hover:scale-105 font-bold text-white text-lg w-full sm:w-auto bg-gradient-to-r from-purple-600 to-purple-500">
+          <Sparkles size={24} /> Tư Vấn Thông Minh
+        </button>
+      </div>
+      
+      {/* 3. FEATURE CARDS */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left mb-20">
+        {[
+          { icon: Shield, title: "Pháp Lý Vững Vàng", desc: "Nắm rõ quy định về CCHN, thời gian thực hành và đào tạo liên tục (CME).", color: 'text-blue-600', bg: 'bg-blue-50' },
+          { icon: Brain, title: "Định Hướng AI", desc: "Hệ thống chuyên gia ảo phân tích lộ trình dựa trên năng lực cá nhân.", color: 'text-purple-600', bg: 'bg-purple-50' },
+          { icon: Heart, title: "Kết Nối Cảm Xúc", desc: "Nơi chia sẻ, lắng nghe và thấu hiểu những câu chuyện nghề.", color: 'text-orange-600', bg: 'bg-orange-50' }
+        ].map((item, idx) => (
+          <div key={idx} className="p-8 rounded-3xl shadow-sm hover:shadow-xl transition-all border border-slate-100 bg-white group hover:-translate-y-2">
+            <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-inner ${item.bg}`}>
+              <item.icon className={`w-8 h-8 ${item.color}`} />
+            </div>
+            <h3 className={`font-bold mb-3 text-slate-800 ${isLargeText ? 'text-2xl' : 'text-xl'}`}>{item.title}</h3>
+            <p className="text-slate-600 leading-relaxed">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* 4. NEW SECTION: VALUES & MISSION (Giá trị & Sứ mệnh) */}
+      <div className="py-12 border-t border-slate-100">
+        <h2 className="text-3xl font-bold text-slate-800 mb-10">Giá Trị & Sứ Mệnh Nghề Nghiệp</h2>
+        
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Card: Lợi ích bản thân */}
+          <div className="relative rounded-3xl overflow-hidden shadow-lg group h-80">
+            <img 
+              src="https://images.unsplash.com/photo-1551818255-e6e10975bc17?auto=format&fit=crop&q=80&w=1000" 
+              alt="Lợi ích bản thân: Sự nghiệp ổn định"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent p-8 flex flex-col justify-end text-left">
+               <div className="flex items-center gap-3 mb-3">
+                 <div className="p-2 bg-teal-500 rounded-lg text-white"><Briefcase size={24}/></div>
+                 <h3 className="text-2xl font-bold text-white">Lợi Ích Cho Bản Thân</h3>
+               </div>
+               <p className="text-slate-200 leading-relaxed">
+                 Cơ hội việc làm rộng mở toàn cầu, thu nhập ổn định và phát triển bản lĩnh vững vàng trước mọi thử thách của cuộc sống.
+               </p>
+            </div>
+          </div>
+
+          {/* Card: Phục vụ đời sống */}
+          <div className="relative rounded-3xl overflow-hidden shadow-lg group h-80">
+            <img 
+              src="https://images.unsplash.com/photo-1584515933487-779824d29609?auto=format&fit=crop&q=80&w=1000" 
+              alt="Phục vụ đời sống: Chăm sóc nhân văn"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent p-8 flex flex-col justify-end text-left">
+               <div className="flex items-center gap-3 mb-3">
+                 <div className="p-2 bg-orange-500 rounded-lg text-white"><Sun size={24}/></div>
+                 <h3 className="text-2xl font-bold text-white">Phụng Sự Sự Sống</h3>
+               </div>
+               <p className="text-slate-200 leading-relaxed">
+                 Mang lại hy vọng, xoa dịu nỗi đau và trở thành điểm tựa tinh thần vững chắc cho người bệnh và cộng đồng.
+               </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderSmartAdvisor = () => (
+    <div className={`max-w-4xl mx-auto py-10 px-4 animate-fadeIn`} style={{ fontSize: baseFontSize }}>
+      <div className="text-center mb-10">
+        <div className="inline-flex items-center justify-center p-3 rounded-full bg-purple-100 mb-4">
+          <Sparkles size={32} color={THEME.accent} />
+        </div>
+        <h2 className={`${headingSizeClass} font-bold mb-3 text-slate-800`}>Tư Vấn Thông Minh (Smart Advisor)</h2>
+        <p className="text-slate-600 font-medium max-w-2xl mx-auto">
+          Cung cấp thông tin đầu vào để nhận lời khuyên chuyên sâu và xử lý tình huống giả định thực tế.
+        </p>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-8">
+        {/* INPUT COLUMN */}
+        <div className="md:col-span-1 space-y-6">
+          <div className="bg-white p-6 rounded-2xl shadow-lg border border-purple-100">
+            <h3 className="font-bold text-slate-700 mb-4 flex items-center gap-2">
+              <Target size={20} className="text-purple-600"/> Hồ sơ của bạn
+            </h3>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-slate-600 mb-1">Trình độ hiện tại</label>
+                <select 
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all"
+                  value={advisorData.level}
+                  onChange={(e) => setAdvisorData({...advisorData, level: e.target.value})}
+                >
+                  <option value="">-- Chọn trình độ --</option>
+                  {ADVISOR_OPTIONS.levels.map(opt => <option key={opt.id} value={opt.id}>{opt.label}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-slate-600 mb-1">Mục tiêu 3 năm tới</label>
+                <select 
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all"
+                  value={advisorData.goal}
+                  onChange={(e) => setAdvisorData({...advisorData, goal: e.target.value})}
+                >
+                  <option value="">-- Chọn mục tiêu --</option>
+                  {ADVISOR_OPTIONS.goals.map(opt => <option key={opt.id} value={opt.id}>{opt.label}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-slate-600 mb-1">Thế mạnh lớn nhất</label>
+                <select 
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all"
+                  value={advisorData.strength}
+                  onChange={(e) => setAdvisorData({...advisorData, strength: e.target.value})}
+                >
+                  <option value="">-- Chọn thế mạnh --</option>
+                  {ADVISOR_OPTIONS.strengths.map(opt => <option key={opt.id} value={opt.id}>{opt.label}</option>)}
+                </select>
+              </div>
+
+              <button 
+                onClick={handleAdvisorAnalyze}
+                disabled={!advisorData.level || !advisorData.goal || !advisorData.strength || advisorLoading}
+                className={`w-full py-3 rounded-xl font-bold text-white shadow-md transition-all mt-4 flex items-center justify-center gap-2
+                  ${(!advisorData.level || !advisorData.goal || !advisorData.strength) ? 'bg-slate-300 cursor-not-allowed' : 'bg-purple-600 hover:bg-purple-700 hover:shadow-lg'}
+                `}
+              >
+                {advisorLoading ? (
+                  <RefreshCw className="animate-spin" size={20} />
+                ) : (
+                  <><Sparkles size={20} /> Phân Tích Ngay</>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* OUTPUT COLUMN */}
+        <div className="md:col-span-2">
+          {!advisorResult ? (
+            <div className="h-full flex flex-col items-center justify-center text-center p-8 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200 text-slate-400">
+               {advisorLoading ? (
+                 <div className="animate-pulse flex flex-col items-center">
+                   <div className="w-16 h-16 bg-purple-200 rounded-full mb-4"></div>
+                   <div className="h-4 w-3/4 bg-purple-200 rounded mb-2"></div>
+                   <div className="h-4 w-1/2 bg-purple-200 rounded"></div>
+                   <p className="mt-4 text-purple-600 font-medium">Hệ thống đang phân tích dữ liệu...</p>
+                 </div>
+               ) : (
+                 <>
+                   <BotIconPlaceholder size={64} className="mb-4 opacity-50"/>
+                   <p className="font-medium">Vui lòng nhập đầy đủ thông tin bên trái để nhận tư vấn.</p>
+                 </>
+               )}
+            </div>
+          ) : (
+            <div className="space-y-6 animate-fadeIn">
+              <div className="bg-white p-6 rounded-2xl shadow-lg border-l-4 border-purple-500">
+                <h3 className="font-bold text-xl text-slate-800 mb-3 flex items-center gap-2">
+                  <Lightbulb className="text-yellow-500" /> Lời khuyên từ Chuyên gia
+                </h3>
+                <p className="text-slate-700 italic mb-4 text-lg">"{advisorResult.advice}"</p>
+                <div className="bg-purple-50 p-4 rounded-xl">
+                  <h4 className="font-bold text-purple-700 text-sm mb-2 uppercase tracking-wide">Lộ trình đề xuất</h4>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    {advisorResult.path.map((step, idx) => (
+                      <div key={idx} className="flex-1 bg-white p-3 rounded-lg border border-purple-100 shadow-sm text-sm font-medium text-slate-700 flex items-center gap-2">
+                         <div className="w-6 h-6 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">{idx + 1}</div>
+                         {step}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white p-6 rounded-2xl shadow-lg border-l-4 border-blue-500">
+                <h3 className="font-bold text-xl text-slate-800 mb-4 flex items-center gap-2">
+                  <Briefcase className="text-blue-500" /> Tình huống giả định (Case Study)
+                </h3>
+                <p className="text-slate-800 font-medium mb-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                  {advisorResult.scenario}
+                </p>
+                <div className="space-y-3 mb-4">
+                  {advisorResult.scenarioOptions.map((opt, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setScenarioAnswer(idx)}
+                      disabled={scenarioAnswer !== null}
+                      className={`w-full text-left p-4 rounded-xl border transition-all flex items-center justify-between
+                        ${scenarioAnswer === null 
+                          ? 'border-slate-200 hover:bg-blue-50 hover:border-blue-300' 
+                          : idx === advisorResult.scenarioCorrect 
+                            ? 'bg-green-100 border-green-500 text-green-800 font-bold'
+                            : scenarioAnswer === idx 
+                              ? 'bg-red-50 border-red-300 text-red-800'
+                              : 'bg-slate-50 border-slate-100 opacity-50'
+                        }
+                      `}
+                    >
+                      <span>{opt}</span>
+                      {scenarioAnswer !== null && idx === advisorResult.scenarioCorrect && <CheckCircle className="text-green-600"/>}
+                    </button>
+                  ))}
+                </div>
+                {scenarioAnswer !== null && (
+                  <div className={`p-4 rounded-xl animate-fadeIn ${scenarioAnswer === advisorResult.scenarioCorrect ? 'bg-green-50 text-green-800' : 'bg-blue-50 text-blue-800'}`}>
+                    <p className="font-bold mb-1 flex items-center gap-2">
+                      <Info size={18}/> Giải thích chi tiết:
+                    </p>
+                    <p>{advisorResult.scenarioExplain}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderConfessions = () => (
+    <div className={`max-w-4xl mx-auto py-10 px-4 animate-fadeIn`} style={{ fontSize: baseFontSize }}>
+      <div className="text-center mb-10">
+        <div className="inline-flex items-center justify-center p-3 rounded-full bg-orange-100 mb-4">
+          <MessageSquare size={32} color={THEME.warm} />
+        </div>
+        <h2 className={`${headingSizeClass} font-bold mb-3 text-slate-800`}>Góc Tâm Sự Nghề Điều Dưỡng</h2>
+        <p className="text-slate-600 font-medium max-w-2xl mx-auto">
+          Nơi chúng ta cởi bỏ chiếc áo blouse trắng để chia sẻ những câu chuyện thật, những nỗi niềm và cả những niềm vui nhỏ bé trong nghề.
+        </p>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-8">
+        {/* LEFT COLUMN: Write & Info */}
+        <div className="md:col-span-1 space-y-6">
+          <div className="bg-white p-6 rounded-2xl shadow-lg border border-orange-100">
+            <h3 className="font-bold text-slate-700 mb-4 flex items-center gap-2">
+              <Quote size={20} className="text-orange-500"/> Chia sẻ câu chuyện
+            </h3>
+            <div className="space-y-4">
+               <div>
+                <label className="block text-sm font-semibold text-slate-600 mb-1">Bạn muốn xưng hô là?</label>
+                <input 
+                  type="text"
+                  maxLength={30}
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none transition-all"
+                  placeholder="VD: Cô y tá nhỏ, ĐD Khoa Hồi sức..."
+                  value={userRole}
+                  onChange={(e) => setUserRole(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-600 mb-1">Nội dung tâm sự</label>
+                <textarea 
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none transition-all h-32 resize-none"
+                  placeholder="Hãy kể về một kỷ niệm đáng nhớ..."
+                  value={newConfession}
+                  onChange={(e) => setNewConfession(e.target.value)}
+                ></textarea>
+              </div>
+              <button 
+                onClick={handlePostConfession}
+                disabled={!newConfession.trim()}
+                className={`w-full py-3 rounded-xl font-bold text-white shadow-md transition-all flex items-center justify-center gap-2
+                  ${!newConfession.trim() ? 'bg-slate-300 cursor-not-allowed' : 'bg-orange-500 hover:bg-orange-600 hover:shadow-lg'}
+                `}
+              >
+                <Send size={18} /> Gửi Tâm Sự
+              </button>
+            </div>
+          </div>
+          
+          <div className="bg-orange-50 p-6 rounded-2xl border border-orange-200 text-orange-800">
+             <p className="font-medium italic text-sm">
+               "Nghề Điều dưỡng là nghệ thuật chăm sóc bằng cả trái tim, khối óc và đôi bàn tay."
+             </p>
+             <p className="text-right text-xs mt-2 font-bold">- Florence Nightingale</p>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: Confession Feed */}
+        <div className="md:col-span-2 space-y-6">
+          {confessions.map((post) => (
+            <div key={post.id} className="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-slate-100 animate-slideUp">
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-orange-400 to-pink-500 text-white flex items-center justify-center font-bold text-lg">
+                    {post.author.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-slate-800">{post.author}</h4>
+                    <p className="text-xs text-slate-500 flex items-center gap-1">
+                      {post.role} • <span>{post.tags.join(' ')}</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <p className="text-slate-700 leading-relaxed mb-4 whitespace-pre-wrap">
+                {post.content}
+              </p>
+              <div className="flex items-center gap-4 pt-4 border-t border-slate-50">
+                <button 
+                  onClick={() => handleLike(post.id)}
+                  className="flex items-center gap-2 text-slate-500 hover:text-orange-500 transition-colors font-medium group"
+                >
+                  <ThumbsUp size={18} className={`group-hover:scale-110 transition-transform ${post.likes > 0 ? 'text-orange-500' : ''}`} /> 
+                  {post.likes} <span className="hidden sm:inline">Đồng cảm</span>
+                </button>
+                <button className="flex items-center gap-2 text-slate-500 hover:text-blue-500 transition-colors font-medium">
+                  <MessageCircle size={18} /> Bình luận
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderMap = () => (
+    <div className={`max-w-4xl mx-auto py-10 px-4 animate-fadeIn`} style={{ fontSize: baseFontSize }}>
+      <div className="text-center mb-12">
+        <h2 className={`${headingSizeClass} font-bold mb-4 text-slate-800`}>Lộ Trình 5 Giai Đoạn Phát Triển</h2>
+        <p className="text-slate-600 font-medium">Các mốc thời gian, yêu cầu pháp lý và bằng cấp cụ thể.</p>
+      </div>
+      <div className="space-y-10">
+        {CAREER_STAGES.map((stage) => {
+          const isSelected = selectedStage === stage.id;
+          return (
+            <div 
+              key={stage.id} 
+              className={`rounded-3xl transition-all cursor-pointer border-2 overflow-hidden
+                ${isSelected ? 'shadow-2xl ring-2 ring-offset-2' : 'shadow-md hover:shadow-xl border-transparent'}
+              `}
+              style={{ 
+                backgroundColor: isSelected ? 'white' : THEME.secondaryBg,
+                borderColor: isSelected ? THEME.primary : 'transparent',
+                '--tw-ring-color': THEME.primary
+              }}
+              onClick={() => setSelectedStage(isSelected ? null : stage.id)}
+            >
+              <div className="p-6 sm:p-8 flex items-start gap-6">
+                <div className={`p-4 rounded-2xl shadow-md flex-shrink-0 ${isSelected ? 'bg-[#00838F] text-white' : 'bg-white text-[#00838F]'}`}>
+                  <stage.icon size={32} />
+                </div>
+                <div className="flex-1">
+                  <div className="flex justify-between items-start mb-2">
+                    <div>
+                        <h3 className={`font-bold text-slate-800 ${isLargeText ? 'text-2xl' : 'text-xl'}`}>{stage.title}</h3>
+                        <div className="flex flex-wrap gap-2 items-center mb-2">
+                          <p className="font-semibold text-[#00838F]">{stage.role}</p>
+                          <span className="hidden sm:inline-block text-slate-300">•</span>
+                          {/* HIỂN THỊ LƯƠNG TRONG VIEW THU GỌN */}
+                          <span className="inline-flex items-center bg-green-50 text-green-700 px-2 py-0.5 rounded text-sm font-bold border border-green-200">
+                            <DollarSign size={14} className="mr-1"/>
+                            {stage.salary}
+                          </span>
+                        </div>
+                    </div>
+                    <ChevronRight className={`transition-transform text-slate-400 ${isSelected ? 'rotate-90' : ''}`} />
+                  </div>
+                  <p className="text-slate-600 font-medium">{stage.description}</p>
+                </div>
+              </div>
+              {isSelected && (
+                <div className="px-6 sm:px-8 pb-8 pt-4 border-t border-slate-100 bg-white">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    {/* THÊM BLOCK LƯƠNG TRONG VIEW CHI TIẾT */}
+                    <div className="p-4 rounded-xl border border-green-100 bg-green-50 text-center">
+                      <DollarSign size={20} className="text-green-600 mx-auto mb-1" />
+                      <p className="text-sm font-bold text-green-700">Mức lương</p>
+                      <p className="text-slate-800 font-bold">{stage.salary}</p>
+                    </div>
+
+                    <div className="p-4 rounded-xl border border-teal-100 bg-teal-50 text-center">
+                      <Clock size={20} className="text-teal-600 mx-auto mb-1" />
+                      <p className="text-sm font-bold text-teal-700">Thực hành CCHN</p>
+                      <p className="text-slate-800 font-medium">{stage.practiceDuration}</p>
+                    </div>
+                    <div className="p-4 rounded-xl border border-red-100 bg-red-50 text-center">
+                      <TrendingUp size={20} className="text-red-600 mx-auto mb-1" />
+                      <p className="text-sm font-bold text-red-700">Tỷ lệ Áp lực</p>
+                      <div className="flex justify-center mt-1"><StarRating rating={stage.pressureRating} /></div>
+                    </div>
+                    <div className="p-4 rounded-xl border border-green-100 bg-green-50 text-center">
+                      <Globe size={20} className="text-green-600 mx-auto mb-1" />
+                      <p className="text-sm font-bold text-green-700">Yêu cầu NN</p>
+                      <p className="text-slate-800 font-medium">{stage.languageLevel}</p>
+                    </div>
+                  </div>
+                  <div className="space-y-6">
+                    <div className="p-5 rounded-xl border border-slate-200" style={{ backgroundColor: THEME.secondaryBg }}>
+                        <h4 className="font-bold text-slate-800 mb-2 flex items-center gap-2"><Clock size={20}/> Thực tế công việc</h4>
+                        <p className="text-slate-700 leading-relaxed italic">{stage.content.reality}</p>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div>
+                        <h4 className="font-bold text-slate-800 mb-2 flex items-center gap-2"><Zap size={20} className="text-yellow-500"/> Kỹ năng bắt buộc</h4>
+                        <ul className="list-disc list-inside text-slate-700 ml-2 space-y-1">
+                          {stage.content.skills.map((s, i) => <li key={i}>{s}</li>)}
+                        </ul>
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-slate-800 mb-2 flex items-center gap-2"><Award size={20} className="text-red-500"/> Chứng chỉ & Bằng cấp</h4>
+                        <ul className="list-disc list-inside text-slate-700 ml-2 space-y-1">
+                          {stage.content.certs.map((c, i) => <li key={i}>{c}</li>)}
+                        </ul>
+                      </div>
+                    </div>
+                    <div className="p-5 rounded-2xl text-white shadow-lg" style={{ backgroundColor: THEME.primary }}>
+                        <h4 className="font-bold mb-2 flex items-center gap-2"><Info size={20} className="text-teal-200"/> Lời khuyên chiến lược</h4>
+                        <p className="italic opacity-95">{stage.content.advice}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const renderQuiz = () => (
+    <div className={`max-w-3xl mx-auto py-10 px-4 animate-fadeIn`} style={{ fontSize: baseFontSize }}>
+      {!quizResult ? (
+        <div className="space-y-8">
+          <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 text-center">
+            <h2 className={`${headingSizeClass} font-bold mb-3 text-slate-800`}>Trắc Nghiệm Tính Cách Nghề Nghiệp</h2>
+            <p className="text-slate-600 mb-6 font-medium">Chọn câu trả lời gần với suy nghĩ và hành động của bạn nhất.</p>
+            <div className="w-full bg-slate-200 h-4 rounded-full overflow-hidden">
+              <div className="bg-teal-500 h-4 transition-all duration-500" style={{ width: `${(Object.keys(quizAnswers).length / QUIZ_DATA.length) * 100}%` }}></div>
+            </div>
+            <p className="mt-2 text-slate-500 font-medium">{Object.keys(quizAnswers).length}/{QUIZ_DATA.length} câu</p>
+          </div>
+          <div className="space-y-6">
+            {QUIZ_DATA.map((q) => (
+              <div key={q.id} className="bg-white p-6 sm:p-8 rounded-3xl shadow-lg border border-slate-100">
+                <h3 className="font-bold text-lg mb-6 flex gap-3 text-slate-800">
+                  <span className="bg-teal-100 text-teal-800 px-3 py-1 rounded-lg h-fit flex-shrink-0">Câu {q.id}</span>
+                  {q.question}
+                </h3>
+                <div className="space-y-3">
+                  {q.options.map((opt, idx) => {
+                    const isActive = quizAnswers[q.id] === opt.type;
+                    return (
+                      <button key={idx} onClick={() => handleAnswer(q.id, opt.type)} className={`w-full p-4 text-left rounded-xl border-2 transition-all flex items-center justify-between shadow-sm ${isActive ? 'border-teal-500 bg-teal-50' : 'border-slate-200 hover:bg-slate-50'}`}>
+                          <span className={`font-medium ${isActive ? 'text-teal-800' : 'text-slate-700'}`}>{opt.text}</span>
+                          {isActive && <CheckCircle className="text-teal-600 flex-shrink-0" />}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-center pt-4 sticky bottom-4">
+             <button disabled={Object.keys(quizAnswers).length < QUIZ_DATA.length} onClick={calculateResult} className={`px-10 py-5 rounded-2xl font-bold text-xl shadow-xl transition-all w-full sm:w-auto transform hover:-translate-y-0.5 ${Object.keys(quizAnswers).length < QUIZ_DATA.length ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'text-white hover:bg-teal-700'}`} style={{ backgroundColor: Object.keys(quizAnswers).length < QUIZ_DATA.length ? '#CBD5E1' : THEME.primary }}>
+              Phân Tích Chuyên Khoa Cụ Thể
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-white rounded-3xl shadow-xl overflow-hidden animate-fadeIn border border-slate-100">
+          <div className="p-10 text-center text-white" style={{ backgroundColor: THEME.primary }}>
+            <div className="inline-block p-4 bg-white/20 rounded-full mb-4">
+              {quizResult.primary.icon && <quizResult.primary.icon size={56} />} 
+            </div>
+            <h2 className="text-xl opacity-90 mb-2">Đường đi SỐ 1 của bạn là:</h2>
+            <h3 className={`${titleSizeClass} font-bold`}>{quizResult.primary.title}</h3>
+            <p className="mt-2 italic opacity-90 text-lg">"{quizResult.primary.tagline}"</p>
+            <div className="mt-6 flex justify-center gap-4">
+               <div className="bg-white text-slate-800 p-4 rounded-xl inline-block shadow-md min-w-[120px]">
+                  <p className="font-bold text-2xl">{quizResult.fitScore}%</p>
+                  <p className="text-sm font-medium">Độ phù hợp</p>
+               </div>
+               {/* HIỂN THỊ LƯƠNG TRONG KẾT QUẢ TRẮC NGHIỆM */}
+               <div className="bg-green-100 text-green-800 p-4 rounded-xl inline-block shadow-md min-w-[120px]">
+                  <p className="font-bold text-xl flex items-center justify-center gap-1">
+                    <DollarSign size={20}/>
+                    {quizResult.primary.salaryRange}
+                  </p>
+                  <p className="text-sm font-medium">Thu nhập / tháng</p>
+               </div>
+            </div>
+          </div>
+          <div className="p-8 space-y-8">
+            <div className="p-6 rounded-2xl border-l-4 border-blue-500" style={{ backgroundColor: THEME.secondaryBg }}>
+              <h4 className="font-bold text-slate-800 mb-3 flex items-center gap-2"><Star className="text-blue-600"/> PHÂN TÍCH LỘ TRÌNH CHÍNH</h4>
+              <p className="text-slate-700 leading-relaxed font-medium mb-4">{quizResult.primary.desc}</p>
+              <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <h5 className="font-bold text-sm text-slate-600 mb-2">Tố chất nổi bật</h5>
+                    <div className="flex flex-wrap gap-2">
+                      {quizResult.primary.traits.map((t, i) => (
+                        <span key={i} className="px-3 py-1 bg-green-100 text-green-800 rounded-lg text-sm font-medium">{t}</span>
+                      ))}
+                    </div>
+                  </div>
+                   <div>
+                    <h5 className="font-bold text-sm text-slate-600 mb-2">Chứng chỉ ưu tiên</h5>
+                    <ul className="list-disc list-inside text-slate-700 ml-2 space-y-1 text-sm">
+                      {quizResult.primary.path.map((p, i) => <li key={i}>{p}</li>)}
+                    </ul>
+                  </div>
+              </div>
+            </div>
+            {quizResult.secondary && (
+              <div className="p-6 rounded-2xl border-l-4 border-orange-500 bg-orange-50">
+                <h4 className="font-bold text-slate-800 mb-3 flex items-center gap-2"><RefreshCw className="text-orange-600"/> LỘ TRÌNH DỰ PHÒNG</h4>
+                <p className="text-slate-700 leading-relaxed font-medium mb-4">
+                    Nếu không chọn Lộ trình chính, bạn có thể cân nhắc **{quizResult.secondary.title}**. Đây là lĩnh vực có nhiều đặc điểm tương đồng với tính cách và câu trả lời của bạn.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {quizResult.secondary.traits.map((t, i) => (
+                    <span key={i} className="px-3 py-1 bg-orange-100 text-orange-800 rounded-lg text-sm font-medium">{t}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="flex gap-4 justify-center pt-4 border-t border-slate-100">
+               <button onClick={resetQuiz} className="py-3 px-6 rounded-xl border border-slate-300 hover:bg-slate-50 font-medium text-slate-600">
+                 <RefreshCw size={20} className="inline mr-2" /> Làm lại trắc nghiệm
+               </button>
+               <button onClick={() => {resetQuiz(); setActiveTab('map')}} className="py-3 px-6 rounded-xl text-white font-bold shadow-md hover:bg-teal-700" style={{ backgroundColor: THEME.primary }}>
+                 <Map size={20} className="inline mr-2" /> Quay lại Lộ trình chung
+               </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex flex-col font-sans" style={{ backgroundColor: 'white', color: THEME.textMain }}>
+      <header className="shadow-md sticky top-0 z-50 transition-all" style={{ background: THEME.headerBg }}>
+        <div className="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-3 cursor-pointer hover:opacity-90 transition-opacity" onClick={() => setActiveTab('home')}>
+            <div className="bg-white/20 p-2 rounded-xl text-white backdrop-blur-sm">
+              <Activity size={28} />
+            </div>
+            <span className="font-bold text-2xl text-white tracking-wide">Nursing Compass</span>
+          </div>
+          <div className="hidden md:flex items-center gap-4">
+            <button onClick={() => setIsLargeText(!isLargeText)} className="flex items-center gap-2 text-white bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition-colors backdrop-blur-sm" title="Tăng/Giảm cỡ chữ">
+              <Type size={20} />
+              <span className="font-medium text-sm">{isLargeText ? 'Cỡ chữ Lớn' : 'Cỡ chữ Chuẩn'}</span>
+            </button>
+            <nav className="flex gap-1 bg-white/10 p-1 rounded-xl backdrop-blur-sm">
+              {[
+                { id: 'home', label: 'Trang chủ' },
+                { id: 'map', label: 'Lộ Trình' },
+                { id: 'quiz', label: 'Trắc Nghiệm' },
+                { id: 'smart_advisor', label: 'Tư Vấn AI' },
+                { id: 'confessions', label: 'Tâm Sự' }
+              ].map((tab) => (
+                <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`px-5 py-2 rounded-lg font-bold transition-all ${activeTab === tab.id ? 'bg-white text-teal-800 shadow-sm' : 'text-white hover:bg-white/10'}`}>
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+          </div>
+          <div className="flex md:hidden items-center gap-3">
+             <button onClick={() => setIsLargeText(!isLargeText)} className="text-white bg-white/20 p-2 rounded-lg backdrop-blur-sm">
+              <Type size={20} />
+            </button>
+            <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="text-white p-2">
+              {isMobileMenuOpen ? <X size={28}/> : <Menu size={28}/>}
+            </button>
+          </div>
+        </div>
+        {isMobileMenuOpen && (
+          <div className="md:hidden absolute top-20 left-0 w-full bg-white shadow-xl border-t z-50 animate-fadeIn">
+             <nav className="flex flex-col p-4 gap-2">
+              {[
+                { id: 'home', label: 'Trang chủ', icon: BookOpen },
+                { id: 'map', label: 'Lộ Trình Sự Nghiệp', icon: Map },
+                { id: 'quiz', label: 'Trắc Nghiệm Tư Vấn', icon: Brain },
+                { id: 'smart_advisor', label: 'Tư Vấn AI', icon: Sparkles },
+                { id: 'confessions', label: 'Góc Tâm Sự', icon: MessageCircle }
+              ].map((tab) => (
+                <button key={tab.id} onClick={() => { setActiveTab(tab.id); setIsMobileMenuOpen(false); }} className={`flex items-center gap-3 px-5 py-4 rounded-xl font-bold transition-all ${activeTab === tab.id ? 'bg-teal-50 text-teal-800' : 'text-slate-600 hover:bg-slate-50'}`}>
+                  <tab.icon size={20} />
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+          </div>
+        )}
+      </header>
+      <main className="flex-grow bg-slate-50">
+        {activeTab === 'home' && renderHome()}
+        {activeTab === 'map' && renderMap()}
+        {activeTab === 'quiz' && renderQuiz()}
+        {activeTab === 'smart_advisor' && renderSmartAdvisor()}
+        {activeTab === 'confessions' && renderConfessions()}
+      </main>
+      <footer className="py-8 text-center text-slate-400 text-sm" style={{ backgroundColor: THEME.footerBg }}>
+        <div className="max-w-4xl mx-auto px-4">
+          <p className="mb-2 font-bold text-lg text-white">Nursing Compass Vietnam</p>
+          <p className="opacity-70">© 2024 - Vì sự phát triển bền vững của ngành Điều dưỡng Việt Nam.</p>
+          <div className="flex justify-center gap-4 mt-4 opacity-50">
+             <span>Chính sách bảo mật</span><span>•</span><span>Điều khoản sử dụng</span><span>•</span><span>Liên hệ</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
